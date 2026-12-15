@@ -1,0 +1,104 @@
+name: Build & Release UAMT V2
+
+on:
+  push:
+    tags:
+      - '2.*'
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag name'
+        required: true
+        default: '2.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build release APK
+        working-directory: uamt-v2
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Align and sign APK with persistent release key
+        id: sign
+        env:
+          KEY_PK8_B64: ${{ secrets.RELEASE_KEY_PK8_B64 }}
+          CERT_DER_B64: ${{ secrets.RELEASE_CERT_DER_B64 }}
+          INPUT_TAG: ${{ inputs.tag_name }}
+        run: |
+          set -euo pipefail
+          TAG="${INPUT_TAG:-${GITHUB_REF_NAME}}"
+          if [ "$TAG" = "main" ] || [ -z "$TAG" ]; then
+            TAG="2.0"
+          fi
+
+          if [ -z "$KEY_PK8_B64" ] || [ -z "$CERT_DER_B64" ]; then
+            echo "ERROR: Persistent signing secrets (RELEASE_KEY_PK8_B64 / RELEASE_CERT_DER_B64) are not configured."
+            exit 1
+          fi
+
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          BUILD_TOOLS="$(ls -d "$SDK_ROOT"/build-tools/* | sort -V | tail -n 1)"
+          RAW_APK="$(find uamt-v2/app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n 1)"
+          if [ -z "$RAW_APK" ] || [ ! -f "$RAW_APK" ]; then
+            echo "ERROR: Release APK not found!"
+            exit 1
+          fi
+
+          printf '%s' "$KEY_PK8_B64" | base64 -d > /tmp/release.pk8
+          printf '%s' "$CERT_DER_B64" | base64 -d > /tmp/release.der
+          openssl x509 -inform DER -in /tmp/release.der -out /tmp/release.x509.pem
+
+          OUT_APK="UAMT-${TAG}-release.apk"
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$RAW_APK" /tmp/uamt-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign \
+            --key /tmp/release.pk8 \
+            --cert /tmp/release.x509.pem \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out "$OUT_APK" \
+            /tmp/uamt-aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$OUT_APK"
+
+          rm -f /tmp/release.pk8 /tmp/release.der /tmp/release.x509.pem /tmp/uamt-aligned.apk
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "apk=$OUT_APK" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: UAMT-${{ steps.sign.outputs.tag }}-release
+          path: ${{ steps.sign.outputs.apk }}
+
+      - name: Publish GitHub Release ${{ steps.sign.outputs.tag }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.sign.outputs.tag }}
+          APK_FILE: ${{ steps.sign.outputs.apk }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_FILE" --clobber
+          else
+            gh release create "$TAG" "$APK_FILE" \
+              --title "$TAG" \
+              --notes "UAMT V2 Android release APK ($TAG), built cleanly via GitHub Actions and signed with the persistent repository signing key."
+          fi

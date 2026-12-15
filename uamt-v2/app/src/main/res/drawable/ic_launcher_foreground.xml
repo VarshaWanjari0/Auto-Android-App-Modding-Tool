@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Shield outline -->
+    <path
+        android:fillColor="#1E293B"
+        android:strokeColor="#3B82F6"
+        android:strokeWidth="3"
+        android:pathData="M54,22 L78,31 L78,53 C78,69 67,81 54,87 C41,81 30,69 30,53 L30,31 Z" />
+    <!-- Bolt / Injection needle -->
+    <path
+        android:fillColor="#22C55E"
+        android:pathData="M57,34 L43,56 L53,56 L50,74 L65,51 L55,51 Z" />
+</vector>

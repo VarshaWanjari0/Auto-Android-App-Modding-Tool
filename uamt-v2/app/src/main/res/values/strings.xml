@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">UAMT V2</string>
+    <string name="app_subtitle">Ultimate Android Modding Toolkit</string>
+    <string name="nav_inject">Inject</string>
+    <string name="nav_gadgets">Gadgets</string>
+    <string name="nav_tools">Tools</string>
+</resources>
