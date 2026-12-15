@@ -1,5 +1,7 @@
 # UAMT – Ultimate Auto Android App Modding Toolkit
 
+[![PyPI Downloads](https://static.pepy.tech/personalized-badge/uamt?period=total&units=INTERNATIONAL_SYSTEM&left_color=BLACK&right_color=GREEN&left_text=downloads)](https://pepy.tech/projects/uamt)
+
 NO ROOT NEEDED ✅
 ---
 UAMT is a powerful **Termux-based Android modding toolkit** that allows you to inject **Frida Gadget** and **custom native libraries**, patch APKs, rebuild, align, and sign them directly on your Android device.
