@@ -12,6 +12,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import com.uamt.v2.R
+import com.uamt.v2.core.elf.ElfPatcher
 import com.uamt.v2.core.inspector.ApkInspector
 import com.uamt.v2.core.model.ApkInfo
 import com.uamt.v2.core.model.FridaMode
@@ -155,10 +156,7 @@ class InjectTabController(
                 title = "Select Custom .so",
                 extensions = setOf(".so"),
                 onRequestPermission = { activity.requestAllFilesPermission() },
-                onPicked = { file ->
-                    pickedCustomSoFile = file
-                    tvCustomSoName.text = "Library: ${file.name} (${StorageHelper.formatSize(file.length())})"
-                }
+                onPicked = { file -> applyPickedCustomSo(file, file.name) }
             )
         }
 
@@ -249,7 +247,7 @@ class InjectTabController(
         panelListenOpts.visibility = if (mode == FridaMode.LISTEN) View.VISIBLE else View.GONE
         panelScriptOpts.visibility = if (mode == FridaMode.SCRIPT) View.VISIBLE else View.GONE
         panelCustomJson.visibility = if (mode == FridaMode.CUSTOM_JSON) View.VISIBLE else View.GONE
-        cbAutoInternet.visibility = if (mode == FridaMode.LISTEN) View.VISIBLE else View.GONE
+        cbAutoInternet.visibility = if (mode != FridaMode.SCRIPT) View.VISIBLE else View.GONE
     }
 
     private fun setOnLoad(onLoad: FridaOnLoad) {
@@ -327,11 +325,32 @@ class InjectTabController(
                 runCatching { StorageHelper.copyUriToCache(activity, uri, "so") }
             }
             res.onSuccess { (file, name) ->
-                pickedCustomSoFile = file
-                tvCustomSoName.text = "Library: $name (${StorageHelper.formatSize(file.length())})"
+                applyPickedCustomSo(file, name)
             }.onFailure {
                 Toast.makeText(activity, "Failed to read .so: ${it.message}", Toast.LENGTH_SHORT).show()
             }
+        }
+    }
+
+    private fun applyPickedCustomSo(file: File, displayName: String) {
+        pickedCustomSoFile = file
+        val abi = ElfPatcher.detectAbi(file)
+        val sizeStr = StorageHelper.formatSize(file.length())
+        tvCustomSoName.text = if (abi != null) {
+            "Library: $displayName ($sizeStr) • ELF: $abi"
+        } else {
+            "Library: $displayName ($sizeStr) • Unknown ELF"
+        }
+        if (abi != null) {
+            cbArchArm64.isChecked = abi == "arm64-v8a"
+            cbArchArmv7.isChecked = abi == "armeabi-v7a"
+            cbArchX86_64.isChecked = abi == "x86_64"
+            cbArchX86.isChecked = abi == "x86"
+        }
+        val curLibName = etCustomLibName.text.toString().trim()
+        if (curLibName.isEmpty() || curLibName == "custom") {
+            val stem = displayName.removeSuffix(".so").removePrefix("lib")
+            if (stem.isNotEmpty()) etCustomLibName.setText(stem)
         }
     }
 

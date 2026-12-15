@@ -168,14 +168,18 @@ class PipelineRunner(private val context: Context) {
                 val sos = zf.entries().toList().filter { it.name.endsWith(".so") }
                 sos.isNotEmpty() && sos.all { it.method == java.util.zip.ZipEntry.STORED }
             }
-            val storeNativeLibs = (apkInfo.extractNativeLibs == false) ||
-                (apkInfo.extractNativeLibs == null && origHasStoredSoOnly)
+            val needsNativeExtract = session.additions.keys.any { it.endsWith(".so") }
+            val storeNativeLibs = if (needsNativeExtract) {
+                false
+            } else {
+                (apkInfo.extractNativeLibs == false) ||
+                    (apkInfo.extractNativeLibs == null && origHasStoredSoOnly)
+            }
             val storeResources = (apkInfo.targetSdk ?: 30) >= 30
-            if (!storeNativeLibs && apkInfo.extractNativeLibs == null &&
-                session.additions.keys.any { it.endsWith(".so") }
-            ) {
+            if (needsNativeExtract && apkInfo.extractNativeLibs != true) {
                 session.manifest.setApplicationBoolAttr("extractNativeLibs", true)
                 session.flushManifestIfModified()
+                session.log("Manifest: set android:extractNativeLibs=true (unpacks config/scripts & .so libs)")
             }
             session.log("Packaging: .so=${if (storeNativeLibs) "STORED (aligned)" else "DEFLATED (compressed)"}")
 

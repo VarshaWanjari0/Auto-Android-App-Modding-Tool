@@ -580,4 +580,32 @@ object ElfPatcher {
             strtabSize = strtabSize
         )
     }
+
+    /**
+     * Inspects the ELF header and returns the Android ABI string
+     * (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`), or `null` if not a valid ELF.
+     */
+    fun detectAbi(file: File): String? {
+        if (!file.exists() || file.length() < 20L) return null
+        return runCatching {
+            val hdr = ByteArray(20)
+            RandomAccessFile(file, "r").use { it.readFully(hdr) }
+            if (hdr[0] != 0x7F.toByte() || hdr[1] != 'E'.code.toByte() ||
+                hdr[2] != 'L'.code.toByte() || hdr[3] != 'F'.code.toByte()
+            ) {
+                return@runCatching null
+            }
+            val elfClass = hdr[4].toInt() and 0xFF
+            val elfData = hdr[5].toInt() and 0xFF
+            if (elfData != 1) return@runCatching null // little-endian only
+            val machine = (hdr[18].toInt() and 0xFF) or ((hdr[19].toInt() and 0xFF) shl 8)
+            when {
+                elfClass == 2 && machine == 183 -> "arm64-v8a"
+                elfClass == 1 && machine == 40 -> "armeabi-v7a"
+                elfClass == 2 && machine == 62 -> "x86_64"
+                elfClass == 1 && machine == 3 -> "x86"
+                else -> null
+            }
+        }.getOrNull()
+    }
 }

@@ -19,6 +19,42 @@ class FridaInjectFeature : ModFeature {
         val cfgJson = buildConfigJson(session)
         val cfgFile = File(session.workDir, "libfrida.config.so").apply { writeText(cfgJson) }
 
+        val customInteraction = if (opts.fridaMode == FridaMode.CUSTOM_JSON) {
+            runCatching { JSONObject(cfgJson).optJSONObject("interaction") }.getOrNull()
+        } else {
+            null
+        }
+        val needsScriptFile = (opts.fridaMode == FridaMode.SCRIPT) ||
+            (customInteraction?.optString("type") == "script" &&
+                customInteraction.optString("path") == "libfscr.so" &&
+                opts.scriptFile?.exists() == true &&
+                (opts.scriptFile?.length() ?: 0L) > 0L)
+
+        val bundledScript: File? = if (needsScriptFile) {
+            val scr = opts.scriptFile
+                ?: throw UamtException("Select a .js script file for Script mode.")
+            if (!scr.exists() || scr.length() == 0L) {
+                throw UamtException("Selected .js script file is missing or empty.")
+            }
+            val cleanText = scr.readText(Charsets.UTF_8).removePrefix("\uFEFF")
+            File(session.workDir, "libfscr.so").apply { writeText(cleanText, Charsets.UTF_8) }
+        } else {
+            null
+        }
+
+        when (opts.fridaMode) {
+            FridaMode.LISTEN -> session.log(
+                "Frida: mode=listen (${opts.listenHost.trim().ifBlank { "127.0.0.1" }}:${opts.listenPort}, on_load=${opts.fridaOnLoad.jsonValue})"
+            )
+            FridaMode.SCRIPT -> session.log(
+                "Frida: mode=script (libfscr.so, ${bundledScript?.length() ?: 0} bytes, on_load=${opts.fridaOnLoad.jsonValue})"
+            )
+            FridaMode.CUSTOM_JSON -> session.log(
+                "Frida: mode=custom JSON (${cfgFile.length()} bytes" +
+                    (if (bundledScript != null) ", +libfscr.so" else "") + ")"
+            )
+        }
+
         val perArchGadgets = linkedMapOf<String, File>()
         val extraPerArch = linkedMapOf<String, MutableList<Pair<String, File>>>()
 
@@ -32,21 +68,17 @@ class FridaInjectFeature : ModFeature {
             }
             perArchGadgets[arch] = gadget
             val extras = mutableListOf("libfrida.config.so" to cfgFile)
-            if (opts.fridaMode == FridaMode.SCRIPT) {
-                val scr = opts.scriptFile
-                    ?: throw UamtException("Select a .js script file for Script mode.")
-                if (!scr.exists() || scr.length() == 0L) {
-                    throw UamtException("Selected .js script file is missing or empty.")
-                }
-                extras += "libfscr.so" to scr
+            if (bundledScript != null) {
+                extras += "libfscr.so" to bundledScript
             }
             extraPerArch[arch] = extras
         }
 
-        if (opts.fridaMode == FridaMode.LISTEN && !session.apkInfo.hasInternetPermission) {
+        val needsListenPerm = opts.fridaMode == FridaMode.LISTEN ||
+            customInteraction?.optString("type") == "listen"
+        if (needsListenPerm && !session.apkInfo.hasInternetPermission) {
             if (opts.autoAddInternet) {
-                val added = session.manifest.addPermission("android.permission.INTERNET")
-                if (added) {
+                if (session.manifest.addPermission("android.permission.INTERNET")) {
                     session.log("Manifest: auto-added android.permission.INTERNET for Listen mode.")
                 }
             } else {

@@ -8,9 +8,14 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Release tag name'
+        description: 'Build / Release tag name'
         required: true
-        default: '2.0'
+        default: '2.0-alpha'
+      publish_release:
+        description: 'Publish GitHub Release (false = Actions artifact only)'
+        required: true
+        default: 'false'
+        type: boolean
 
 permissions:
   contents: write
@@ -47,7 +52,7 @@ jobs:
           set -euo pipefail
           TAG="${INPUT_TAG:-${GITHUB_REF_NAME}}"
           if [ "$TAG" = "main" ] || [ -z "$TAG" ]; then
-            TAG="2.0"
+            TAG="2.0-alpha"
           fi
 
           if [ -z "$KEY_PK8_B64" ] || [ -z "$CERT_DER_B64" ]; then
@@ -91,6 +96,7 @@ jobs:
           path: ${{ steps.sign.outputs.apk }}
 
       - name: Publish GitHub Release ${{ steps.sign.outputs.tag }}
+        if: github.event_name == 'push' || inputs.publish_release == true
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.sign.outputs.tag }}
