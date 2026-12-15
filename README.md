@@ -83,11 +83,6 @@ Then run:
 ```uamt``` to run the tool
 
 ---
-Updates are paused until March 2026
----
-
-
----
 
 ✨ Features
 ---
