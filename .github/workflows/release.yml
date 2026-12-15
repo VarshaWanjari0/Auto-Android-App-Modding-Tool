@@ -79,6 +79,7 @@ jobs:
             /tmp/uamt-aligned.apk
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$OUT_APK"
 
+          cp "$OUT_APK" "UAMT-latest.apk"
           rm -f /tmp/release.pk8 /tmp/release.der /tmp/release.x509.pem /tmp/uamt-aligned.apk
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "apk=$OUT_APK" >> "$GITHUB_OUTPUT"
@@ -96,9 +97,9 @@ jobs:
           APK_FILE: ${{ steps.sign.outputs.apk }}
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK_FILE" --clobber
+            gh release upload "$TAG" "$APK_FILE" "UAMT-latest.apk" --clobber
           else
-            gh release create "$TAG" "$APK_FILE" \
+            gh release create "$TAG" "$APK_FILE" "UAMT-latest.apk" \
               --title "$TAG" \
               --notes "UAMT V2 Android release APK ($TAG), built cleanly via GitHub Actions and signed with the persistent repository signing key."
           fi

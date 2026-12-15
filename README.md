@@ -1,30 +1,70 @@
-# UAMT – Ultimate Auto Android App Modding Toolkit
+<div align="center">
 
-[![GitHub Stars](https://img.shields.io/github/stars/VarshaWanjari0/Auto-Android-App-Modding-Tool?style=for-the-badge&logo=github&color=yellow)](https://github.com/VarshaWanjari0/Auto-Android-App-Modding-Tool/stargazers)
-[![Android App Downloads](https://img.shields.io/github/downloads/VarshaWanjari0/Auto-Android-App-Modding-Tool/total?style=for-the-badge&logo=android&label=APK%20Downloads&color=brightgreen)](https://github.com/VarshaWanjari0/Auto-Android-App-Modding-Tool/releases)
-[![Latest Release](https://img.shields.io/github/v/release/VarshaWanjari0/Auto-Android-App-Modding-Tool?style=for-the-badge&label=Latest%20APK&color=blue)](https://github.com/VarshaWanjari0/Auto-Android-App-Modding-Tool/releases/tag/2.0)
-[![PyPI Downloads](https://static.pepy.tech/personalized-badge/uamt?period=total&units=INTERNATIONAL_SYSTEM&left_color=BLACK&right_color=GREEN&left_text=PyPI%20downloads)](https://pepy.tech/projects/uamt)
+# 🛠️ UAMT — Ultimate Android App Modding Toolkit
 
-## 🚀 Native Android App v2.0 Released (~2 MB) — Lightweight GUI!
+**No-Root Android APK Modding App (~2 MB) & Termux CLI — Frida Gadget Injector, Native ELF/DEX Patcher, APK Inspector, ZipAlign & v1/v2/v3 APK Signer**
 
-UAMT now ships a **native Android 9+ app (~2.17 MB)** for a fast, lightweight GUI — no Termux setup required to inspect, patch, align, and sign APKs directly on your phone!
+<p>
+  <a href="https://github.com/VarshaWanjari0/Auto-Android-App-Modding-Tool/stargazers">
+    <img src="https://img.shields.io/github/stars/VarshaWanjari0/Auto-Android-App-Modding-Tool?style=for-the-badge&logo=github&label=Stars&color=F59E0B&labelColor=111827" alt="GitHub Stars" />
+  </a>
+  <a href="https://github.com/VarshaWanjari0/Auto-Android-App-Modding-Tool/releases/latest">
+    <img src="https://img.shields.io/github/v/release/VarshaWanjari0/Auto-Android-App-Modding-Tool?style=for-the-badge&logo=android&logoColor=white&label=Android%20App&color=2563EB&labelColor=111827" alt="Latest Android Release" />
+  </a>
+  <a href="https://github.com/VarshaWanjari0/Auto-Android-App-Modding-Tool/releases">
+    <img src="https://img.shields.io/github/downloads/VarshaWanjari0/Auto-Android-App-Modding-Tool/total?style=for-the-badge&logo=githubsponsors&logoColor=white&label=APK%20Downloads&color=10B981&labelColor=111827" alt="Native App Downloads" />
+  </a>
+  <a href="https://pepy.tech/projects/uamt">
+    <img src="https://img.shields.io/pepy/dt/uamt?style=for-the-badge&logo=pypi&logoColor=white&label=PyPI%20Downloads&color=06B6D4&labelColor=111827" alt="PyPI Downloads" />
+  </a>
+</p>
 
-[![Download UAMT v2.0 APK (~2 MB)](https://img.shields.io/badge/Download%20APK-UAMT%20v2.0%20(~2%20MB)-00C853?style=for-the-badge&logo=android&logoColor=white)](https://github.com/VarshaWanjari0/Auto-Android-App-Modding-Tool/releases/download/2.0/UAMT-2.0-release.apk)
-[![View Releases](https://img.shields.io/badge/GitHub-All%20Releases-24292F?style=for-the-badge&logo=github)](https://github.com/VarshaWanjari0/Auto-Android-App-Modding-Tool/releases)
-[![Source Code](https://img.shields.io/badge/Source-uamt--v2-0284C7?style=for-the-badge&logo=androidstudio&logoColor=white)](uamt-v2/)
+<p>
+  <img src="https://img.shields.io/badge/Android-9%2B%20(No%20Root)-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 9+" />
+  <img src="https://img.shields.io/badge/APK%20Size-~2%20MB-7C3AED?style=flat-square" alt="2MB APK" />
+  <img src="https://img.shields.io/badge/Frida-Gadget%20%7C%20Listen%20%7C%20Script-EF4444?style=flat-square" alt="Frida Support" />
+  <img src="https://img.shields.io/badge/Signing-v1%20%2F%20v2%20%2F%20v3%20apksig-0EA5E9?style=flat-square" alt="APK Signing" />
+  <img src="https://img.shields.io/github/last-commit/VarshaWanjari0/Auto-Android-App-Modding-Tool?style=flat-square&color=F97316" alt="Last Commit" />
+</p>
 
-### ✨ What’s Inside UAMT v2.0 (Android App)
-- ⚡ **Lightweight (~2.17 MB APK):** Pure Kotlin + AndroidX UI, built for speed on Android 9+ (`minSdk 28`).
-- 🧩 **Frida Gadget & Custom `.so` Injection:** Supports `Listen`, `Wait`, pre-injected `.js` `Script` (`libfscr.so`), custom JSON config, and multi-ABI native libraries.
-- 🤖 **Smart Native ELF + DEX Fallback:** Patches `libil2cpp.so` / `libunity.so` / `lib<AppName>.so` via ELF `DT_NEEDED`, or automatically falls back to `DEX` `System.loadLibrary()` injection.
-- 🛠️ **Built-in Tools:** APK Inspector, Frida Gadget downloader + TCP connection tester, Manifest toggles (`Force Debuggable`, `Allow Backup`, `Allow Cleartext HTTP`), fast raw-copy 16KB/4B `ZipAlign`, and v1/v2/v3 `apksig` signing.
+### 🚀 Native Android App Released (~2 MB) — Lightweight On-Device GUI!
 
-> 💡 **Using Frida Listen Mode (`127.0.0.1:27042`) from Termux?**
-> Install **`frida-python` (`frida` / `frida-tools`)** in Termux matching the **exact same version** as the Frida Gadget injected into your target APK so the client and Gadget handshake cleanly. *(Or use **Script mode** in the UAMT app to bundle your `.js` straight inside the APK without needing any CLI!)*
+Inspect APKs, inject **Frida Gadget** or custom `.so` libraries (Native ELF64/32 + DEX fallback), toggle manifest debug flags, **ZipAlign** (16KB/4B), and **sign APKs (v1/v2/v3)** directly on Android 9+ with **no root** and **no Termux setup**.
+
+<p>
+  <a href="https://github.com/VarshaWanjari0/Auto-Android-App-Modding-Tool/releases/latest/download/UAMT-latest.apk">
+    <img src="https://img.shields.io/badge/Download%20Latest%20APK-~2%20MB%20%E2%80%A2%20Android%209%2B-16A34A?style=for-the-badge&logo=android&logoColor=white" alt="Download Latest UAMT APK" />
+  </a>
+  <a href="https://github.com/VarshaWanjari0/Auto-Android-App-Modding-Tool/releases/latest">
+    <img src="https://img.shields.io/badge/Release%20Notes-All%20Assets-1E293B?style=for-the-badge&logo=github&logoColor=white" alt="Release Notes" />
+  </a>
+  <a href="uamt-v2/">
+    <img src="https://img.shields.io/badge/Source%20Code-uamt--v2-0284C7?style=for-the-badge&logo=kotlin&logoColor=white" alt="Android Source" />
+  </a>
+</p>
+
+</div>
 
 ---
 
-## 💻 CLI / Termux Version (`uamt1.3.1.py`)
+## 📱 Native Android App (v2.0) vs Termux CLI (`uamt`)
+
+| Feature | 📱 **UAMT Native App (~2 MB)** | 💻 **Termux CLI (`uamt1.3.1.py`)** |
+| :--- | :--- | :--- |
+| **Interface** | Lightweight native Android 9+ Material-dark GUI | Full-screen Python curses TUI |
+| **Setup** | Install APK once (~2 MB) — zero dependencies | `pip install uamt` + Termux tools |
+| **Injection Engine** | Pure-Kotlin **ELF64/32 `DT_NEEDED`** + **`smali-dexlib2`** DEX fallback | `patchelf` + `APKEditor` |
+| **Frida Modes** | Listen (`host:port`), Wait, Pre-injected `.js` Script (`libfscr.so`), Custom JSON | Listen, Wait, Pre-injected `.js` Script |
+| **APK Tools** | APK Inspector, Frida Gadget Downloader, TCP Tester, Raw-Copy 16KB ZipAlign + `apksig` | Auto Gadget Downloader, ZipAlign + `apksigner` |
+| **Manifest Flags** | `Force Debuggable`, `Allow Backup`, `Allow Cleartext HTTP`, Auto `INTERNET` | Auto `INTERNET` permission |
+
+> ⚠️ **Important for Frida Listen Mode (`127.0.0.1:27042`) in Termux:**
+> To attach from Termux using `frida -H 127.0.0.1:27042 -n Gadget`, install **`frida-python` (`frida` / `frida-tools`)** in Termux with the **exact same version** as the Frida Gadget injected into your APK.
+> Don't want a CLI? Use **Script mode** inside UAMT to pack your `.js` file straight into the APK as `libfscr.so`.
+
+---
+
+## 💻 Termux CLI Version (`uamt`)
 
 NO ROOT NEEDED ✅
 ---
