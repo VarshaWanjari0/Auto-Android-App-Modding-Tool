@@ -35,7 +35,7 @@ jobs:
 
       - name: Build release APK
         working-directory: uamt-v2
-        run: gradle assembleRelease --no-daemon --stacktrace
+        run: gradle assembleRelease --no-daemon --stacktrace -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" -Dkotlin.daemon.jvm.options="-Xmx2048m,-XX:MaxMetaspaceSize=512m"
 
       - name: Align and sign APK with persistent release key
         id: sign
