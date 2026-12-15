@@ -101,6 +101,7 @@ class InjectTabController(
     private var pickedCustomSoFile: File? = null
     private var lastOutputResult: InjectResult? = null
     private var runningJob: Job? = null
+    private var userTouchedArchs = false
     private val extraCheckboxes = linkedMapOf<String, CheckBox>()
 
     fun bind() {
@@ -164,6 +165,10 @@ class InjectTabController(
         pillStratNative.setOnClickListener { setStrategy(Strategy.NATIVE) }
         pillStratDex.setOnClickListener { setStrategy(Strategy.DEX) }
 
+        listOf(cbArchArm64, cbArchArmv7, cbArchX86_64, cbArchX86).forEach { cb ->
+            cb.setOnClickListener { userTouchedArchs = true }
+        }
+
         btnRunInject.setOnClickListener { startInjection() }
         btnCancelInject.setOnClickListener {
             runningJob?.cancel()
@@ -183,12 +188,6 @@ class InjectTabController(
 
     private fun setupDefaults() {
         val devAbi = StorageHelper.detectDeviceAbi()
-        val defaults = StorageHelper.defaultTargetArchs()
-        cbArchArm64.isChecked = "arm64-v8a" in defaults
-        cbArchArmv7.isChecked = "armeabi-v7a" in defaults
-        cbArchX86_64.isChecked = "x86_64" in defaults
-        cbArchX86.isChecked = "x86" in defaults
-
         if (devAbi == "arm64-v8a") cbArchArm64.text = "arm64-v8a (Device)"
         if (devAbi == "armeabi-v7a") cbArchArmv7.text = "armeabi-v7a (Device)"
         if (devAbi == "x86_64") cbArchX86_64.text = "x86_64 (Device)"
@@ -202,6 +201,30 @@ class InjectTabController(
         setFridaMode(FridaMode.LISTEN)
         setOnLoad(FridaOnLoad.RESUME)
         setStrategy(Strategy.AUTO)
+        syncArchChecksFromDownloadedGadgets(force = true)
+    }
+
+    fun refreshDownloadedArchSelection() {
+        if (payloadType == PayloadType.FRIDA && !userTouchedArchs) {
+            syncArchChecksFromDownloadedGadgets(force = false)
+        }
+    }
+
+    private fun syncArchChecksFromDownloadedGadgets(force: Boolean) {
+        if (!force && userTouchedArchs) return
+        val downloaded = StorageHelper.SUPPORTED_ABIS.filter { arch ->
+            val f = StorageHelper.gadgetFile(activity, arch)
+            f.exists() && f.length() > 0L
+        }
+        val activeArchs = if (downloaded.isNotEmpty()) {
+            downloaded
+        } else {
+            listOf(StorageHelper.detectDeviceAbi())
+        }
+        cbArchArm64.isChecked = "arm64-v8a" in activeArchs
+        cbArchArmv7.isChecked = "armeabi-v7a" in activeArchs
+        cbArchX86_64.isChecked = "x86_64" in activeArchs
+        cbArchX86.isChecked = "x86" in activeArchs
     }
 
     private fun setupExtraPluginToggles() {
@@ -235,6 +258,9 @@ class InjectTabController(
         panelFrida.visibility = if (type == PayloadType.FRIDA) View.VISIBLE else View.GONE
         panelCustomSo.visibility = if (type == PayloadType.CUSTOM_SO) View.VISIBLE else View.GONE
         cardArchStrategy.visibility = if (type == PayloadType.NONE) View.GONE else View.VISIBLE
+        if (type == PayloadType.FRIDA && !userTouchedArchs) {
+            syncArchChecksFromDownloadedGadgets(force = false)
+        }
     }
 
     private fun setFridaMode(mode: FridaMode) {
@@ -247,7 +273,7 @@ class InjectTabController(
         panelListenOpts.visibility = if (mode == FridaMode.LISTEN) View.VISIBLE else View.GONE
         panelScriptOpts.visibility = if (mode == FridaMode.SCRIPT) View.VISIBLE else View.GONE
         panelCustomJson.visibility = if (mode == FridaMode.CUSTOM_JSON) View.VISIBLE else View.GONE
-        cbAutoInternet.visibility = if (mode != FridaMode.SCRIPT) View.VISIBLE else View.GONE
+        cbAutoInternet.visibility = View.VISIBLE
     }
 
     private fun setOnLoad(onLoad: FridaOnLoad) {

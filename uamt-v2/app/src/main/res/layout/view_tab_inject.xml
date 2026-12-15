@@ -399,7 +399,7 @@
                     android:layout_marginTop="8dp"
                     android:buttonTint="@color/accent_blue"
                     android:checked="true"
-                    android:text="Auto-add INTERNET permission if missing (Listen mode)"
+                    android:text="Auto-add INTERNET permission if missing"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>

@@ -79,6 +79,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (::injectController.isInitialized) injectController.refreshDownloadedArchSelection()
         if (::toolsController.isInitialized) toolsController.refreshStorageStats()
     }
 
@@ -118,6 +119,7 @@ class MainActivity : ComponentActivity() {
         styleNav(navGadgets, navGadgetsIcon, navGadgetsLabel, index == 1)
         styleNav(navTools, navToolsIcon, navToolsLabel, index == 2)
 
+        if (index == 0) injectController.refreshDownloadedArchSelection()
         if (index == 1) gadgetsController.renderAbiRows()
         if (index == 2) toolsController.refreshStorageStats()
     }
